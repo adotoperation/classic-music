@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#FAF7F2"/>
+  <circle cx="100" cy="100" r="88" fill="#F6E4E7" stroke="#6B2D38" stroke-width="2" stroke-opacity="0.45"/>
+  <!-- Baroque cameo silhouette -->
+  <path d="M64 106 C56 84, 62 54, 86 44 C100 38, 118 42, 128 54 C142 70, 142 94, 134 112 C128 122, 120 124, 114 120 C110 132, 106 138, 100 138 C92 138, 86 130, 82 120 C76 124, 68 120, 64 106 Z" fill="#3E121A" fill-opacity="0.88"/>
+  <path d="M46 186 C52 152, 74 138, 100 138 C126 138, 148 152, 154 186 Z" fill="#3E121A"/>
+  <path d="M88 138 L100 162 L112 138 Z" fill="#FAF7F2"/>
+  <text x="100" y="180" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#F6E4E7">D. SCARLATTI</text>
+</svg>
