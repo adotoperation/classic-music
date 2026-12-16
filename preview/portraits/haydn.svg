@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <rect width="200" height="200" fill="#FAF7F2"/>
-  <circle cx="100" cy="100" r="88" fill="#F4ECDF" stroke="#8C6D3F" stroke-width="2" stroke-opacity="0.5"/>
-  <path d="M62 108 C54 88, 60 56, 84 46 C96 40, 114 42, 126 52 C142 66, 144 92, 136 112 C130 124, 122 128, 116 122 C112 132, 108 138, 100 138 C92 138, 86 130, 82 120 C76 126, 68 122, 62 108 Z" fill="#3E121A" fill-opacity="0.88"/>
-  <path d="M46 186 C52 152, 74 138, 100 138 C126 138, 148 152, 154 186 Z" fill="#3E121A"/>
-  <path d="M88 138 L100 162 L112 138 Z" fill="#FAF7F2"/>
-  <text x="100" y="180" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="bold" fill="#F4ECDF">J. HAYDN</text>
-</svg>

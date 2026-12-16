@@ -3,6 +3,9 @@ package com.example.classicguide.ui.components
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -44,7 +47,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 fun YouTubePlayerView(
     youtubeId: String,
     embeddable: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onVideoEnded: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var hasEmbedError by remember(youtubeId) { mutableStateOf(!embeddable) }
@@ -92,6 +96,17 @@ fun YouTubePlayerView(
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
                         settings.mediaPlaybackRequiresUserGesture = false
+                        addJavascriptInterface(
+                            object {
+                                @JavascriptInterface
+                                fun onEnded() {
+                                    Handler(Looper.getMainLooper()).post {
+                                        onVideoEnded()
+                                    }
+                                }
+                            },
+                            "AndroidBridge"
+                        )
                         webChromeClient = WebChromeClient()
                         webViewClient = object : WebViewClient() {
                             override fun onReceivedError(
@@ -111,14 +126,26 @@ fun YouTubePlayerView(
                         <!DOCTYPE html>
                         <html>
                         <body style="margin:0;padding:0;background:#000;">
-                          <iframe
-                            width="100%"
-                            height="100%"
-                            style="position:fixed;inset:0;width:100%;height:100%;border:0;"
-                            src="https://www.youtube-nocookie.com/embed/$youtubeId?playsinline=1&rel=0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowfullscreen>
-                          </iframe>
+                          <div id="player" style="position:fixed;inset:0;width:100%;height:100%;"></div>
+                          <script src="https://www.youtube.com/iframe_api"></script>
+                          <script>
+                            function onYouTubeIframeAPIReady() {
+                              new YT.Player('player', {
+                                width: '100%',
+                                height: '100%',
+                                videoId: '$youtubeId',
+                                host: 'https://www.youtube-nocookie.com',
+                                playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+                                events: {
+                                  onStateChange: function(ev) {
+                                    if (ev.data === 0 && window.AndroidBridge) {
+                                      window.AndroidBridge.onEnded();
+                                    }
+                                  }
+                                }
+                              });
+                            }
+                          </script>
                         </body>
                         </html>
                     """.trimIndent()

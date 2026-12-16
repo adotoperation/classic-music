@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <rect width="200" height="200" fill="#FAF7F2"/>
-  <circle cx="100" cy="100" r="88" fill="#F4ECDF" stroke="#8C6D3F" stroke-width="2" stroke-opacity="0.45"/>
-  <path d="M64 106 C58 84, 64 54, 88 46 C104 40, 120 46, 130 58 C140 74, 140 96, 132 112 C126 122, 118 124, 112 120 C108 132, 106 138, 100 138 C92 138, 86 130, 82 120 C76 124, 68 118, 64 106 Z" fill="#6B2D38" fill-opacity="0.86"/>
-  <path d="M46 186 C52 152, 74 138, 100 138 C126 138, 148 152, 154 186 Z" fill="#6B2D38"/>
-  <path d="M88 138 L100 162 L112 138 Z" fill="#FAF7F2"/>
-  <text x="100" y="180" text-anchor="middle" font-family="Georgia, serif" font-size="12.5" font-weight="bold" fill="#F4ECDF">M. CLEMENTI</text>
-</svg>

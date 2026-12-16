@@ -4,10 +4,38 @@ const path = require("path");
 
 const PORT = 4173;
 const INDEX_PATH = path.join(__dirname, "index.html");
+const ICON_PATH = path.join(__dirname, "icon.svg");
+const COMPOSERS_JSON_PATH = path.join(__dirname, "composers.json");
 const PORTRAITS_DIR = path.join(__dirname, "portraits");
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || "/").split("?")[0];
+
+  if (urlPath === "/icon.svg") {
+    fs.readFile(ICON_PATH, "utf8", (err, data) => {
+      if (err) {
+        res.writeHead(404);
+        res.end("Icon not found");
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "image/svg+xml; charset=utf-8" });
+      res.end(data);
+    });
+    return;
+  }
+
+  if (urlPath === "/composers.json") {
+    fs.readFile(COMPOSERS_JSON_PATH, "utf8", (err, data) => {
+      if (err) {
+        res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("Failed to load composers.json");
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(data);
+    });
+    return;
+  }
 
   if (urlPath === "/" || urlPath === "/index.html") {
     fs.readFile(INDEX_PATH, "utf8", (err, data) => {

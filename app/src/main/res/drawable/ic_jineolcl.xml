@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path
+        android:fillColor="#6B2D38"
+        android:pathData="M28,0 L92,0 A28,28 0 0,1 120,28 L120,92 A28,28 0 0,1 92,120 L28,120 A28,28 0 0,1 0,92 L0,28 A28,28 0 0,1 28,0 Z" />
+    <path
+        android:strokeColor="#D4B886"
+        android:strokeAlpha="0.6"
+        android:strokeWidth="2"
+        android:pathData="M29,6 L91,6 A23,23 0 0,1 114,29 L114,91 A23,23 0 0,1 91,114 L29,114 A23,23 0 0,1 6,91 L6,29 A23,23 0 0,1 29,6 Z" />
+    <!-- 5-line musical staff behind -->
+    <path
+        android:strokeColor="#FAF7F2"
+        android:strokeAlpha="0.22"
+        android:strokeWidth="1.6"
+        android:pathData="M14,32 L106,32 M14,45 L106,45 M14,58 L106,58 M14,71 L106,71 M14,84 L106,84" />
+    <!-- Large beamed musical notes behind -->
+    <path
+        android:fillColor="#F4DCAA"
+        android:fillAlpha="0.45"
+        android:pathData="M46.5,24 L92,16 L92,27 L46.5,35 Z" />
+    <path
+        android:fillColor="#F4DCAA"
+        android:fillAlpha="0.45"
+        android:pathData="M46.5,25 h5.5 v58 h-5.5 z M86.5,18 h5.5 v57 h-5.5 z" />
+    <path
+        android:fillColor="#F4DCAA"
+        android:fillAlpha="0.45"
+        android:pathData="M26,84 a12,8.5 0 1,0 24,0 a12,8.5 0 1,0 -24,0 Z" />
+    <path
+        android:fillColor="#F4DCAA"
+        android:fillAlpha="0.45"
+        android:pathData="M66,76 a12,8.5 0 1,0 24,0 a12,8.5 0 1,0 -24,0 Z" />
+</vector>

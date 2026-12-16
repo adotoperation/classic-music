@@ -2,9 +2,11 @@ package com.example.classicguide.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -26,13 +28,18 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.PlaylistPlay
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -56,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import com.example.classicguide.data.SampleMusicRepository
 import com.example.classicguide.model.Composer
 import com.example.classicguide.model.Piece
+import com.example.classicguide.ui.components.AdBannerBar
 import com.example.classicguide.ui.components.YouTubePlayerView
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -66,8 +74,50 @@ fun ComposerDetailScreen(
     onNavigateToComposer: (String) -> Unit
 ) {
     val composer = SampleMusicRepository.getById(composerId) ?: return
+    val allTracks = remember { SampleMusicRepository.getAllPiecesWithComposer() }
     var selectedSubTab by rememberSaveable(composerId) { mutableStateOf(0) }
     var activePiece by remember(composerId) { mutableStateOf<Piece?>(null) }
+    var activeComposerName by remember(composerId) { mutableStateOf(composer.name) }
+    var playMode by remember(composerId) { mutableStateOf("single") } // single, sequence, random
+    var seqIndex by remember(composerId) { mutableStateOf(0) }
+
+    fun startSequence() {
+        if (composer.pieces.isEmpty()) return
+        playMode = "sequence"
+        seqIndex = 0
+        activeComposerName = composer.name
+        activePiece = composer.pieces.first()
+    }
+
+    fun playNextRandom() {
+        if (allTracks.isEmpty()) return
+        val pool = if (allTracks.size > 1 && activePiece != null) {
+            allTracks.filter { it.second.id != activePiece?.id }
+        } else {
+            allTracks
+        }
+        val (rc, rp) = pool.random()
+        playMode = "random"
+        activeComposerName = rc.name
+        activePiece = rp
+    }
+
+    fun handleEnded() {
+        when (playMode) {
+            "sequence" -> {
+                val next = seqIndex + 1
+                if (next < composer.pieces.size) {
+                    seqIndex = next
+                    activeComposerName = composer.name
+                    activePiece = composer.pieces[next]
+                } else {
+                    playMode = "single"
+                    activePiece = null
+                }
+            }
+            "random" -> playNextRandom()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -85,15 +135,33 @@ fun ComposerDetailScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Image(
-                            painter = painterResource(id = composer.portraitRes),
-                            contentDescription = composer.name,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f), CircleShape)
-                        )
+                        if (composer.portraitRes != null) {
+                            Image(
+                                painter = painterResource(id = composer.portraitRes),
+                                contentDescription = composer.name,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f), CircleShape)
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primaryContainer)
+                                    .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = composer.name.substringAfterLast(" ").take(1),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
                         Column {
                             Text(
                                 text = composer.name,
@@ -112,6 +180,9 @@ fun ComposerDetailScreen(
                     containerColor = MaterialTheme.colorScheme.background
                 )
             )
+        },
+        bottomBar = {
+            AdBannerBar()
         }
     ) { innerPadding ->
         Column(
@@ -129,7 +200,8 @@ fun ComposerDetailScreen(
                     Column {
                         YouTubePlayerView(
                             youtubeId = piece.youtubeId,
-                            embeddable = piece.embeddable
+                            embeddable = piece.embeddable,
+                            onVideoEnded = { handleEnded() }
                         )
                         Row(
                             modifier = Modifier
@@ -138,6 +210,21 @@ fun ComposerDetailScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
+                                if (playMode == "sequence") {
+                                    Text(
+                                        text = "▶ 대표곡 연속듣기 (${seqIndex + 1}/${composer.pieces.size})",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                } else if (playMode == "random") {
+                                    Text(
+                                        text = "🔀 전 작곡가 랜덤 듣기 · $activeComposerName",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                                 Text(
                                     text = "${piece.title} · ${piece.orchestra}",
                                     style = MaterialTheme.typography.titleSmall,
@@ -149,14 +236,27 @@ fun ComposerDetailScreen(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "감상 포인트: ${piece.listeningGuide}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
+                                if (piece.youtubeTitle.isNotBlank()) {
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = piece.youtubeTitle,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                             }
-                            IconButton(onClick = { activePiece = null }) {
+                            if (playMode == "sequence" || playMode == "random") {
+                                IconButton(onClick = { handleEnded() }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.SkipNext,
+                                        contentDescription = "다음 곡"
+                                    )
+                                }
+                            }
+                            IconButton(onClick = {
+                                playMode = "single"
+                                activePiece = null
+                            }) {
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
                                     contentDescription = "플레이어 닫기"
@@ -192,7 +292,13 @@ fun ComposerDetailScreen(
                 1 -> PiecesTab(
                     pieces = composer.pieces,
                     activePieceId = activePiece?.id,
-                    onPieceClick = { activePiece = it }
+                    onStartSequence = { startSequence() },
+                    onStartRandom = { playNextRandom() },
+                    onPieceClick = { piece ->
+                        playMode = "single"
+                        activeComposerName = composer.name
+                        activePiece = piece
+                    }
                 )
             }
         }
@@ -242,9 +348,18 @@ private fun ProfileAndEpisodeTab(
             }
         }
 
-        // ③ 연결고리 (관계도 태그)
+        // ③ 연결고리
         item {
             SectionCard(title = "③ 음악사 연결고리") {
+                if (composer.connectionText.isNotBlank()) {
+                    Text(
+                        text = composer.connectionText,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                if (composer.relations.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -301,14 +416,69 @@ private fun ProfileAndEpisodeTab(
 private fun PiecesTab(
     pieces: List<Piece>,
     activePieceId: String?,
+    onStartSequence: () -> Unit,
+    onStartRandom: () -> Unit,
     onPieceClick: (Piece) -> Unit
 ) {
+    val indexedPieces = remember(pieces) {
+        pieces.mapIndexed { index, piece -> (index + 1) to piece }
+    }
+    val activeIdx = indexedPieces.indexOfFirst { it.second.id == activePieceId }
+    val orderedPieces = if (activeIdx >= 0) {
+        indexedPieces.drop(activeIdx + 1) + indexedPieces.take(activeIdx + 1)
+    } else {
+        indexedPieces
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        items(pieces, key = { it.id }) { piece ->
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = onStartSequence,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PlaylistPlay,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.size(4.dp))
+                    Text("대표곡 연속듣기", fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+                OutlinedButton(
+                    onClick = onStartRandom,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Shuffle,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.size(4.dp))
+                    Text("전 작곡가 랜덤", fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+            }
+        }
+        if (activeIdx >= 0) {
+            item {
+                Text(
+                    text = "재생 대기 순서: ${orderedPieces.joinToString(" - ") { it.first.toString() }}",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
+        }
+        items(orderedPieces, key = { it.second.id }) { (_, piece) ->
             val isPlaying = piece.id == activePieceId
             Card(
                 modifier = Modifier
@@ -364,10 +534,17 @@ private fun PiecesTab(
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
+                            if (piece.titleOriginal.isNotBlank()) {
+                                Text(
+                                    text = piece.titleOriginal,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                             Text(
-                                text = "${piece.genre} · ${piece.duration} · ${piece.orchestra}",
+                                text = piece.orchestra,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.secondary
                             )
                         }
                     }
@@ -378,22 +555,24 @@ private fun PiecesTab(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.AutoAwesome,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.secondary
-                        )
-                        Text(
-                            text = piece.listeningGuide,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                    if (piece.youtubeTitle.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp),
+                                tint = MaterialTheme.colorScheme.secondary
+                            )
+                            Text(
+                                text = piece.youtubeTitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             }

@@ -9,13 +9,17 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.classicguide.data.SampleMusicRepository
 import com.example.classicguide.ui.screens.ComposerDetailScreen
 import com.example.classicguide.ui.screens.EraBrowserScreen
 import com.example.classicguide.ui.theme.ClassicGuideTheme
+import com.google.android.gms.ads.MobileAds
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SampleMusicRepository.ensureLoaded(this)
+        MobileAds.initialize(this) {}
         enableEdgeToEdge()
         setContent {
             ClassicGuideTheme {
