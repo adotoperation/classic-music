@@ -1,8 +1,6 @@
 package com.example.classicguide.ui.components
 
 import android.annotation.SuppressLint
-import android.content.Intent
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.webkit.JavascriptInterface
@@ -19,11 +17,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -50,8 +44,8 @@ fun YouTubePlayerView(
     modifier: Modifier = Modifier,
     onVideoEnded: () -> Unit = {}
 ) {
-    val context = LocalContext.current
-    var hasEmbedError by remember(youtubeId) { mutableStateOf(!embeddable) }
+    val hasEmbedErrorState = remember(youtubeId) { mutableStateOf(!embeddable) }
+    var hasEmbedError by hasEmbedErrorState
 
     Box(
         modifier = modifier
@@ -69,24 +63,11 @@ fun YouTubePlayerView(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "이 영상은 외부 임베드 재생이 제한되어 있습니다.",
+                    text = "이 영상은 현재 앱 내에서 재생할 수 없습니다.\n다른 곡을 선택해 주세요.",
                     color = Color.White,
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(10.dp))
-                OutlinedButton(
-                    onClick = {
-                        val intent = Intent(
-                            Intent.ACTION_VIEW,
-                            Uri.parse("https://www.youtube.com/watch?v=$youtubeId")
-                        )
-                        context.startActivity(intent)
-                    },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                ) {
-                    Text("유튜브에서 바로 듣기")
-                }
             }
         } else {
             AndroidView(
@@ -109,6 +90,14 @@ fun YouTubePlayerView(
                         )
                         webChromeClient = WebChromeClient()
                         webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(
+                                view: WebView?,
+                                request: WebResourceRequest?
+                            ): Boolean {
+                                // 외부 유튜브 앱/브라우저로 나가지 않고 앱 내부에서만 재생 유지
+                                return true
+                            }
+
                             override fun onReceivedError(
                                 view: WebView?,
                                 request: WebResourceRequest?,

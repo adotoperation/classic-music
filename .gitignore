@@ -9,3 +9,7 @@ captures/
 .externalNativeBuild/
 .cxx/
 node_modules/
+*.jks
+*.keystore
+keystore.properties
+store-assets/raw-*.png

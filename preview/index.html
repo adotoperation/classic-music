@@ -730,7 +730,7 @@
               <div style="font-size:11.5px;color:var(--secondary);font-weight:600;margin-top:2px;">🎼 ${composer.nameKo} · ${piece.orch}</div>
               <div style="font-size:11.5px;color:var(--on-surface-variant);margin-top:3px;line-height:1.35;">${piece.desc}</div>
               <div class="player-guide">
-                <a href="${piece.youtubeUrl}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">YouTube에서 열기 ↗</a>
+                <span style="color:var(--primary);font-weight:700;">▶ 앱 내 재생 중</span>
                 ${(state.playMode === "sequence" || state.playMode === "random")
                   ? `<button class="next-btn" id="next-track-btn">⏭ 다음 곡</button>`
                   : ""}
@@ -748,6 +748,18 @@
       if (!active || !slot) return;
       try { ytPlayer && ytPlayer.destroy(); } catch {}
       ytPlayer = null;
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("thumb") === "1") {
+        slot.outerHTML = `
+          <div style="position:relative;width:100%;height:100%;background:#000;">
+            <img src="https://img.youtube.com/vi/${active.piece.yt}/hqdefault.jpg" style="width:100%;height:100%;object-fit:cover;opacity:0.9;" />
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+              <div style="width:58px;height:40px;background:rgba(255,0,0,0.92);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;box-shadow:0 4px 16px rgba(0,0,0,0.4);">▶</div>
+            </div>
+          </div>`;
+        return;
+      }
 
       if (ytApiReady && window.YT && YT.Player) {
         ytPlayer = new YT.Player("yt-player-slot", {
@@ -827,6 +839,29 @@
           }))
         };
       });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("frameOnly") === "1") {
+        document.querySelector(".info-panel").style.display = "none";
+        document.body.style.padding = "0";
+        document.body.style.background = "transparent";
+      }
+      if (params.get("ads") === "0") {
+        showAds = false;
+        const bannerEl = document.querySelector(".ad-banner");
+        if (bannerEl) bannerEl.style.display = "none";
+      }
+      if (params.has("era")) state.eraIndex = Number(params.get("era")) || 0;
+      if (params.has("composer")) state.composerId = params.get("composer");
+      if (params.has("sub")) state.subTab = Number(params.get("sub")) || 0;
+      if (params.has("play") && state.composerId) {
+        const comp = COMPOSERS.find(x => x.id === state.composerId);
+        const pIdx = Number(params.get("play")) || 0;
+        if (comp && comp.pieces[pIdx]) {
+          state.playingComposerId = comp.id;
+          state.activePieceId = comp.pieces[pIdx].id;
+        }
+      }
 
       render();
     }
