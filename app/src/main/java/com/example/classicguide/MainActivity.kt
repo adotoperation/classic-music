@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.classicguide.data.SampleMusicRepository
+import com.example.classicguide.ui.components.InterstitialAdHelper
 import com.example.classicguide.ui.screens.ComposerDetailScreen
 import com.example.classicguide.ui.screens.EraBrowserScreen
 import com.example.classicguide.ui.theme.ClassicGuideTheme
@@ -20,6 +21,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         SampleMusicRepository.ensureLoaded(this)
         MobileAds.initialize(this) {}
+        InterstitialAdHelper.preload(this)
         enableEdgeToEdge()
         setContent {
             ClassicGuideTheme {
@@ -31,6 +33,7 @@ class MainActivity : ComponentActivity() {
                     composable("eras") {
                         EraBrowserScreen(
                             onComposerClick = { composerId ->
+                                InterstitialAdHelper.onDetailNavigation(this@MainActivity)
                                 navController.navigate("composer/$composerId")
                             }
                         )

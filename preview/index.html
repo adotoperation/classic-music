@@ -473,6 +473,55 @@
       cursor: pointer;
       margin-left: 6px;
     }
+    .native-ad-card {
+      background: #FBF6ED;
+      border: 1px dashed #C7B293;
+      border-radius: 16px;
+      padding: 14px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .interstitial-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 17, 15, 0.92);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #FAF7F2;
+      text-align: center;
+    }
+    .interstitial-box {
+      width: 100%;
+      background: #292524;
+      border: 1px solid #44403C;
+      border-radius: 20px;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .toggle-btn {
+      border: 1px solid #57534E;
+      background: #292524;
+      color: #FAF7F2;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .toggle-btn:hover { background: #34302E; }
   </style>
 </head>
 <body>
@@ -501,10 +550,15 @@
       • <code>EraBrowserScreen.kt</code> : 1단계 시대별 5탭 + 작곡가 카드<br/>
       • <code>ComposerDetailScreen.kt</code> : 2단계 특징·생애 / 대표곡 서브탭<br/>
       • <code>YouTubePlayerView.kt</code> : 3단계 상단 고정 16:9 임베드 + 폴백<br/>
-      • <code>ComposerData.kt</code> &amp; <code>composers.json</code> : 5시대 · 35작곡가 · 207곡
+      • <code>ComposerData.kt</code> &amp; <code>composers.json</code> : 5시대 · 35작곡가 · 207곡<br/>
+      • <strong>링크 상태</strong> : <span style="color:#86EFAC;">207 / 207 유튜브 oEmbed 검증 완료</span>
     </div>
+    <button class="toggle-btn" id="toggle-ads-btn">
+      <span>📢 광고 포인트 미리보기 (AdMob)</span>
+      <span id="ads-status-label" style="color:#FDE68A;">ON</span>
+    </button>
     <p style="font-size:12px;color:#A8A29E;">
-      💡 작곡가 상세에서 <strong>대표곡</strong>을 누르면 상단에 16:9 유튜브 플레이어가 고정(Sticky)되며, <strong>연결고리 태그</strong>를 누르면 관련 작곡가로 바로 이동합니다.
+      💡 ① 하단 고정 배너, ② 4번째 카드 아래 네이티브 광고, ③ 상세 3회 진입마다 전면 광고(영상 재생 중 미노출)를 확인할 수 있습니다.
     </p>
   </aside>
 
@@ -777,6 +831,38 @@
       render();
     }
 
+    let showAds = true;
+    let detailVisits = 0;
+    let showInterstitial = false;
+
+    document.getElementById("toggle-ads-btn").addEventListener("click", () => {
+      showAds = !showAds;
+      showInterstitial = false;
+      const bannerEl = document.querySelector(".ad-banner");
+      if (bannerEl) bannerEl.style.display = showAds ? "flex" : "none";
+      document.getElementById("ads-status-label").textContent = showAds ? "ON" : "OFF";
+      document.getElementById("ads-status-label").style.color = showAds ? "#FDE68A" : "#A8A29E";
+      render();
+    });
+
+    function renderInterstitialHtml() {
+      if (!showAds || !showInterstitial) return "";
+      return `
+        <div class="interstitial-overlay">
+          <div class="interstitial-box">
+            <span class="ad-badge">AD · 전면 광고 시뮬레이션</span>
+            <div style="font-size:17px;font-weight:800;margin-top:4px;">3회 상세 진입 시 1회 노출</div>
+            <div style="font-size:12.5px;color:#D6D3D1;line-height:1.5;">
+              유튜브 재생 중에는 띄우지 않고,<br/>작곡가 상세 화면 전환 시점에만 빈도를 제한해 노출합니다.
+            </div>
+            <button id="close-interstitial" style="margin-top:8px;border:none;background:#FDE68A;color:#1C1917;font-weight:800;padding:10px 22px;border-radius:999px;cursor:pointer;font-size:13px;">
+              광고 닫고 작곡가 보기 ✕
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     function render() {
       const root = document.getElementById("app-root");
       if (!ERAS.length) {
@@ -817,7 +903,7 @@
             <div class="period">${era.period}</div>
             <div class="summary" style="font-size:13.5px;font-weight:600;">${era.title} — ${era.description}</div>
           </div>
-          ${list.map(c => `
+          ${list.map((c, idx) => `
             <div class="card clickable" data-composer="${c.id}">
               <div class="composer-header">
                 ${renderAvatar(c, false)}
@@ -833,6 +919,18 @@
                 <span class="chip muted">♪ 대표곡 ${c.pieces.length}곡</span>
               </div>
             </div>
+            ${showAds && idx === 3 && list.length > 4 ? `
+              <div class="native-ad-card">
+                <div>
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span class="ad-badge">AD</span>
+                    <span style="font-size:12px;font-weight:700;color:var(--on-surface);">네이티브 광고 · 추천 클래식 공연</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--on-surface-variant);">리스트 흐름을 해치지 않는 카드형 광고 슬롯</div>
+                </div>
+                <span class="ad-cta">보기</span>
+              </div>
+            ` : ""}
           `).join("")}
         </div>
       `;
@@ -852,6 +950,10 @@
         card.addEventListener("click", () => {
           state.composerId = card.dataset.composer;
           state.subTab = 0;
+          detailVisits += 1;
+          if (showAds && detailVisits % 3 === 0 && !state.activePieceId) {
+            showInterstitial = true;
+          }
           render();
         });
       });
@@ -941,7 +1043,16 @@
             })()}
           `}
         </div>
+        ${renderInterstitialHtml()}
       `;
+
+      const closeInterstitialBtn = document.getElementById("close-interstitial");
+      if (closeInterstitialBtn) {
+        closeInterstitialBtn.addEventListener("click", () => {
+          showInterstitial = false;
+          render();
+        });
+      }
 
       bindPlayerControls();
 
