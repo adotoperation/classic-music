@@ -10,15 +10,14 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 
 /**
  * 작곡가 상세 진입 시 빈도 제한(기본 3회당 1회)을 두고 전면 광고를 노출하는 헬퍼.
- * TODO: 출시 전 실제 AdMob 전면 광고 단위 ID로 교체하세요.
  */
 object InterstitialAdHelper {
-    private const val TEST_INTERSTITIAL_AD_UNIT_ID = "ca-app-pub-3940256099942544/1033173712"
+    private const val INTERSTITIAL_AD_UNIT_ID = "ca-app-pub-6130412402931647/1266041553"
     private var interstitialAd: InterstitialAd? = null
     private var isLoading = false
     private var detailVisitCount = 0
 
-    fun preload(context: Context, adUnitId: String = TEST_INTERSTITIAL_AD_UNIT_ID) {
+    fun preload(context: Context, adUnitId: String = INTERSTITIAL_AD_UNIT_ID) {
         if (interstitialAd != null || isLoading) return
         isLoading = true
         InterstitialAd.load(

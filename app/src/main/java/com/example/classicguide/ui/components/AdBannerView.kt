@@ -19,12 +19,11 @@ import com.google.android.gms.ads.AdView
 
 /**
  * 화면 하단 고정 배너 광고 (Google AdMob).
- * TODO: 출시 전 실제 AdMob 배너 광고 단위 ID로 교체하세요.
  */
 @Composable
 fun AdBannerBar(
     modifier: Modifier = Modifier,
-    adUnitId: String = "ca-app-pub-3940256099942544/6300978111"
+    adUnitId: String = "ca-app-pub-6130412402931647/5766550038"
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
